@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ambient — inteligência contextual</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <h1>Ambient</h1>
+      <span class="tag">contexto local</span>
+    </div>
+    <div class="statusbar">
+      <span class="pill" id="status-monitor"><i class="dot"></i><span>monitorando</span></span>
+      <span class="muted" id="status-uptime">—</span>
+      <button class="btn ghost" id="btn-silent" type="button">Silenciar</button>
+      <button class="btn ghost" id="btn-stop" type="button">Pausar monitoramento</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="column" aria-label="Contexto">
+      <article class="card context-card">
+        <header class="card-head">
+          <h2>Contexto atual</h2>
+          <span class="badge" id="ctx-confidence">—</span>
+        </header>
+        <p class="ctx-category" id="ctx-category">aguardando atividade</p>
+        <p class="ctx-label muted" id="ctx-label">O Ambient precisa de algumas mudanças de janela.</p>
+        <div class="confidence-track"><div class="confidence-fill" id="ctx-bar" style="width:0%"></div></div>
+        <dl class="facts" id="ctx-facts"></dl>
+        <div class="chips" id="ctx-apps"></div>
+        <p class="evidence muted" id="ctx-evidence"></p>
+        <div class="predictions" id="predictions"></div>
+      </article>
+
+      <article class="card semantic-card">
+        <header class="card-head">
+          <h2>Contexto semântico</h2>
+          <span class="badge" id="sem-confidence">—</span>
+        </header>
+        <p class="ctx-category" id="sem-activity">sem evidência suficiente</p>
+        <p class="ctx-label muted" id="sem-intent">O Ambient descreve a atividade só quando há evidências.</p>
+        <div class="confidence-track"><div class="confidence-fill" id="sem-bar" style="width:0%"></div></div>
+        <dl class="facts" id="sem-facts"></dl>
+        <div class="chips" id="sem-tech"></div>
+        <p class="evidence muted" id="sem-evidence"></p>
+        <form class="share-form" id="share-form">
+          <label class="sr-only" for="share-kind">Tipo de contexto</label>
+          <select id="share-kind">
+            <option value="text">texto</option>
+            <option value="project">projeto</option>
+            <option value="url">URL</option>
+            <option value="file">arquivo</option>
+          </select>
+          <label class="sr-only" for="share-value">Contexto para compartilhar</label>
+          <input type="text" id="share-value" placeholder="compartilhar contexto com o Ambient…" autocomplete="off" maxlength="2000" />
+          <button class="btn tiny" type="submit">Compartilhar</button>
+        </form>
+        <p class="hint muted" id="share-status"></p>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>Presença e inatividade</h2><span class="badge" id="idle-badge">—</span></header>
+        <dl class="facts" id="idle-facts"></dl>
+        <div class="row">
+          <label class="toggle-row" for="idle-enabled">
+            <input type="checkbox" id="idle-enabled" />
+            <span>detectar ausência</span>
+          </label>
+          <label class="inline-input" for="idle-threshold">
+            <span>após</span>
+            <input type="number" id="idle-threshold" min="1" max="120" step="1" />
+            <span>min</span>
+          </label>
+          <button class="btn tiny ghost" id="btn-idle-toggle" type="button">marcar ausente</button>
+        </div>
+        <p class="hint muted" id="idle-detail"></p>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>Sistema</h2><span class="badge" id="sys-backend">—</span></header>
+        <dl class="facts" id="sys-facts"></dl>
+        <div class="row">
+          <button class="btn" id="btn-analyze" type="button">Analisar agora</button>
+          <button class="btn ghost" id="btn-proactive" type="button">Proatividade</button>
+          <button class="btn ghost" id="btn-presence" type="button">Presença</button>
+        </div>
+        <p class="hint muted" id="suppressed"></p>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>Janelas abertas</h2></header>
+        <div class="chips" id="open-apps"></div>
+        <p class="hint muted" id="switch-count"></p>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <h2>Workspaces de contexto</h2>
+          <span class="badge" id="workspace-count">0</span>
+        </header>
+        <div id="workspaces" class="stack list"></div>
+        <div class="row">
+          <button class="btn tiny ghost" id="btn-save-workspace" type="button">Salvar janelas atuais</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="column" aria-label="Assistência">
+      <article class="card grow">
+        <header class="card-head">
+          <h2>Sugestões</h2>
+          <span class="badge" id="suggest-count">0</span>
+        </header>
+        <div id="suggestions" class="stack">
+          <p class="empty">Nada a sugerir. O Ambient fica em silêncio até algo relevante aparecer.</p>
+        </div>
+        <div id="actions-block" class="actions-block" hidden>
+          <h3>Ações aguardando aprovação</h3>
+          <div id="pending-actions" class="stack"></div>
+        </div>
+      </article>
+
+      <article class="card interaction-card">
+        <header class="card-head">
+          <h2>Interação</h2>
+          <span class="badge" id="ask-badge">—</span>
+        </header>
+        <p class="hint muted" id="ask-hint">O Ambient pergunta apenas quando a leitura do contexto é incerta.</p>
+        <div id="ask-questions" class="stack"></div>
+        <div class="row">
+          <label class="toggle-row" for="ask-enabled">
+            <input type="checkbox" id="ask-enabled" />
+            <span>perguntar quando houver dúvida</span>
+          </label>
+          <label class="inline-input" for="ask-frequency">
+            <span>até</span>
+            <input type="number" id="ask-frequency" min="0" max="12" step="1" />
+            <span>por hora</span>
+          </label>
+          <button class="btn tiny ghost" id="btn-ask-save" type="button">aplicar</button>
+        </div>
+        <h3>Preferências aprendidas</h3>
+        <div id="preferences" class="stack list"></div>
+        <h3>Respostas recentes</h3>
+        <div id="answers" class="stack list"></div>
+        <p class="hint muted" id="ask-stats"></p>
+      </article>
+
+      <article class="card chat-card">
+        <header class="card-head"><h2>Conversa</h2><span class="badge" id="provider-badge">local</span></header>
+        <div class="chat-log" id="chat-log">
+          <p class="empty">Pergunte sobre o que está acontecendo ou sobre suas memórias.</p>
+        </div>
+        <form class="chat-form" id="chat-form">
+          <input type="text" id="chat-input" placeholder="perguntar ao Ambient…" autocomplete="off" maxlength="2000" />
+          <button class="btn" type="submit">Enviar</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="column" aria-label="Memória e eventos">
+      <article class="card grow">
+        <header class="card-head">
+          <h2>Memórias</h2>
+          <span class="badge" id="memory-count">0</span>
+        </header>
+        <form class="search" id="memory-form">
+          <input type="search" id="memory-query" placeholder="buscar memórias…" autocomplete="off" />
+        </form>
+        <div id="memories" class="stack list"></div>
+        <footer class="card-foot">
+          <button class="btn tiny ghost" id="btn-purge" type="button">Limpar expiradas</button>
+          <button class="btn tiny danger" id="btn-clear-obs" type="button">Apagar observações</button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <h2>Padrões aprendidos</h2>
+          <span class="badge" id="pattern-count">0</span>
+        </header>
+        <div id="patterns" class="stack list"></div>
+        <p class="hint muted" id="pattern-stats"></p>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <h2>Capacidades</h2>
+          <button class="link" id="btn-reload-caps" type="button">recarregar</button>
+        </header>
+        <div id="capabilities" class="stack list"></div>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>Grafo de contexto</h2><span class="badge" id="graph-count">0</span></header>
+        <ul class="graph" id="graph"></ul>
+        <p class="hint muted" id="graph-stats"></p>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>Fontes de dados</h2><span class="badge" id="source-count">0</span></header>
+        <div id="sources" class="stack list"></div>
+        <p class="hint muted" id="source-roots"></p>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>Eventos</h2></header>
+        <ul class="events" id="events"></ul>
+      </article>
+    </section>
+
+    <section class="wide" aria-label="Integração com o sistema">
+      <article class="card system-card">
+        <header class="card-head">
+          <h2>Integração com o sistema</h2>
+          <span class="badge" id="system-state">—</span>
+        </header>
+        <div class="system-grid">
+          <div>
+            <h3>Ambient Service</h3>
+            <dl class="facts" id="system-facts"></dl>
+            <div class="row">
+              <button class="btn tiny" id="btn-svc-start" type="button">Iniciar</button>
+              <button class="btn tiny ghost" id="btn-svc-stop" type="button">Parar</button>
+              <button class="btn tiny ghost" id="btn-svc-restart" type="button">Reiniciar</button>
+            </div>
+          </div>
+          <div>
+            <h3>Iniciar com o sistema</h3>
+            <label class="toggle-row" for="startup-toggle">
+              <input type="checkbox" id="startup-toggle" />
+              <span id="startup-label">desativado</span>
+            </label>
+            <p class="hint muted" id="startup-hint"></p>
+            <div class="row">
+              <button class="btn tiny ghost" id="btn-logs" type="button">Ver logs recentes</button>
+              <button class="btn tiny ghost" id="btn-doctor" type="button">Diagnóstico</button>
+            </div>
+          </div>
+        </div>
+        <pre class="logs" id="system-logs" hidden></pre>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="onboarding" aria-labelledby="onboarding-title">
+    <form method="dialog" id="onboarding-form">
+      <h2 id="onboarding-title">Configuração inicial</h2>
+      <p class="muted">Escolha como o Ambient deve começar. Tudo pode ser alterado depois nesta tela.</p>
+      <div class="onboarding-options">
+        <label><input type="checkbox" id="ob-monitoring" checked /> Monitoramento contextual</label>
+        <label><input type="checkbox" id="ob-memory" checked /> Memória local</label>
+        <label><input type="checkbox" id="ob-proactive" checked /> Sugestões proativas</label>
+        <label><input type="checkbox" id="ob-idle" checked /> Detecção de inatividade</label>
+        <label><input type="checkbox" id="ob-startup" /> Iniciar com o computador (systemd --user)</label>
+      </div>
+      <p class="hint muted" id="onboarding-note"></p>
+      <div class="row">
+        <button class="btn" type="button" id="btn-onboarding-save">Concluir</button>
+        <button class="btn ghost" type="button" id="btn-onboarding-later">Configurar depois</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

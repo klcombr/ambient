@@ -1,0 +1,16 @@
+name = "clock"
+description = "Exemplo de capacidade externa: mostra a hora local em uma notificação."
+permissions = ["desktop.notify"]
+
+[[tools]]
+name = "clock_now"
+description = "Notifica a hora local atual."
+risk = "low"
+handler = "clock_capability:now"
+
+[[tools.params]]
+name = "label"
+type = "string"
+required = false
+description = "texto opcional antes da hora"
+max_length = 80

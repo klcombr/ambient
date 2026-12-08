@@ -1,0 +1,110 @@
+# Ambient — configuração padrão (copie para ~/.config/ambient/config.toml)
+# Qualquer chave ausente usa o padrão embutido em ambient/config.py.
+
+[monitor]
+enabled = true
+backend = "auto"            # auto | socket | poll | demo
+poll_interval = 2.0         # segundos (watchdog / fallback de polling)
+debounce = 0.4
+capture_titles = true       # títulos são usados para inferir, nunca gravados
+ignore_classes = ["hyprlock", "swaylock", "grim", "slurp", "ambient"]
+ignore_title_patterns = []  # substrings de título que devem ser ignoradas
+min_session_seconds = 20
+idle_after_seconds = 300
+
+[memory]
+db_path = ""                # vazio -> ~/.local/share/ambient/ambient.db
+ephemeral_ttl_hours = 24
+max_observations = 5000
+purge_interval_seconds = 300
+enable_inference_memory = true
+
+[proactive]
+enabled = true
+silent = false
+debounce_seconds = 8.0      # espera o usuário se acomodar antes de avaliar
+cooldown_seconds = 900.0
+max_suggestions_per_hour = 3
+max_pending = 3
+min_confidence = 0.55
+quiet_hours = []            # ex.: [23, 24] para silêncio noturno
+
+[intelligence]
+provider = "local"          # local | openai
+base_url = "http://127.0.0.1:11434/v1"   # Ollama, llama.cpp, LM Studio, vLLM…
+model = "llama3.2"
+api_key_env = "AMBIENT_API_KEY"
+timeout_seconds = 20.0
+allow_remote = false        # precisa ser true para qualquer chamada de rede
+temperature = 0.2
+max_tokens = 400
+
+[actions]
+enabled = ["notify", "clipboard_copy", "open_url", "append_note", "restore_workspace"]
+confirm_risk = ["medium", "high"]
+allow_commands = false      # execução de comandos arbitrários permanece desativada
+notes_path = ""             # vazio -> ~/Ambient/notes.md
+auto_approve_low_risk = false
+# Permissões concedidas às ferramentas (internas e capacidades externas).
+granted_permissions = ["desktop.notify", "desktop.clipboard", "desktop.open_url", "filesystem.notes", "hyprland.focus"]
+capabilities_dir = ""       # vazio -> ~/.config/ambient/capabilities/
+
+[patterns]
+enabled = true
+retention_days = 21
+max_samples = 4000
+min_support_days = 3        # padrões exigem evidência em vários dias
+min_occurrences = 3
+recompute_seconds = 60.0
+min_confidence = 0.55
+
+[presence]
+enabled = false             # notificação discreta (substitui a anterior, sem empilhar)
+urgency = "low"
+min_interval_seconds = 120.0
+
+[idle]
+enabled = true
+source = "auto"             # auto | logind | heuristic | off
+idle_after_seconds = 300    # 5 min sem atividade = ausente
+check_interval = 15.0
+resume_behavior = "reset"   # o tempo ausente nunca entra na sessão
+
+[system]
+manage = true               # permite escrever/habilitar a unidade systemd --user
+unit_name = "ambient.service"
+python_path = ""            # vazio -> interpretador que executa o Ambient
+project_root = ""           # vazio -> raiz deste repositório
+restart_seconds = 5
+
+[semantic]
+enabled = true
+# Somente estes diretórios são inspecionados para metadados de projeto.
+project_roots = ["~/Projetos", "~/Projects", "~/dev", "~/src", "~/code"]
+sources = ["window", "project", "document", "browser", "explicit"]
+max_file_bytes = 8192
+min_confidence = 0.45
+graph_limit = 60
+allow_llm = false           # semântica determinística e local por padrão
+
+[interaction]
+enabled = true              # perguntas contextuais (ASK)
+questions_per_hour = 2
+cooldown_seconds = 1200     # 20 min entre perguntas
+question_ttl_seconds = 900  # pergunta ignorada expira em 15 min
+max_pending = 2
+min_confidence = 0.42       # faixa intermediária: perguntar em vez de agir
+max_confidence = 0.68
+min_settle_seconds = 90     # não interromper o primeiro minuto
+repeat_after_seconds = 604800
+dismiss_limit = 2           # ignorada 2x = não perguntar mais
+learn_min_answers = 2       # 1 resposta não vira preferência confirmada
+learn_min_days = 2
+learn_ttl_seconds = 1209600 # inferência sem confirmação expira em 14 dias
+max_answers_retention = 2000
+quiet_hours = []            # ex.: [23, 24]
+
+[api]
+host = "127.0.0.1"
+port = 8765
+open_browser = false
